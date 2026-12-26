@@ -8,6 +8,7 @@ Pocket Save is a self-hosted media downloader project for YouTube, Instagram, Fa
 
 - Select YouTube, Instagram, Facebook, or TikTok.
 - Select Video (MP4) or Audio (MP3).
+- Choose an MP4 maximum resolution from 144p through 2160p, or use Native for the best available quality.
 - Responsive React interface.
 - Vite development server exposed on port `14000`.
 

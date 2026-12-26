@@ -5,4 +5,23 @@ services:
       dockerfile: Dockerfile
     ports:
       - "14000:14000"
+    depends_on:
+      - backend
+    environment:
+      VITE_API_PROXY_TARGET: http://backend:14005
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    environment:
+      POCKET_SAVE_DATA_DIR: /data
+      POCKET_SAVE_DOWNLOAD_DIR: /downloads
+      POCKET_SAVE_LOG_PATH: /app/pocket-save.log
+    volumes:
+      - ./data:/data
+      - ./downloads:/downloads
+      - ./pocket-save.log:/app/pocket-save.log
+    expose:
+      - "14005"
 

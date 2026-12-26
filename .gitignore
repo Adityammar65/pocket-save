@@ -3,3 +3,11 @@ CONTEXT.md
 PROGRESS.md
 RECAP.md
 docs/logs/
+__pycache__/
+*.py[cod]
+.venv/
+data/
+downloads/*
+!downloads/.gitkeep
+/pocket-save.log
+/pocket-save.log.*
