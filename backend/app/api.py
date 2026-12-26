@@ -7,7 +7,7 @@ from fastapi.responses import FileResponse
 from . import jobs
 from .config import LOG_PATH, MAX_LOG_LINES
 from .database import clear_terminal_jobs
-from .schemas import CreateJobRequest, JobResponse
+from .schemas import CreateJobRequest, DownloadDirectoryRequest, JobResponse
 
 router = APIRouter(prefix='/api')
 logger = logging.getLogger(__name__)
@@ -75,6 +75,24 @@ def get_logs(limit: int = Query(default=200, ge=1, le=MAX_LOG_LINES)):
         logger.exception('Could not read application log')
         raise HTTPException(status_code=500, detail='Could not read application log.')
     return {'lines': [line.rstrip('\n') for line in lines], 'limit': limit}
+
+
+@router.get('/settings')
+def get_settings():
+    return {'download_directory': str(jobs.get_download_directory())}
+
+
+@router.put('/settings')
+def update_settings(payload: DownloadDirectoryRequest):
+    try:
+        directory = jobs.apply_download_directory(jobs.validate_download_directory(payload.download_directory))
+    except ValueError as error:
+        raise HTTPException(status_code=422, detail=str(error)) from error
+    except OSError as error:
+        logger.exception('Could not create download directory')
+        raise HTTPException(status_code=422, detail='Download directory cannot be created or accessed.') from error
+    logger.info('Download directory updated path=%s', directory)
+    return {'download_directory': str(directory)}
 
 
 @router.delete('/logs')

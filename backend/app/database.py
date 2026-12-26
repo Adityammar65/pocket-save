@@ -27,6 +27,7 @@ def initialize():
                 platform TEXT NOT NULL,
                 format TEXT NOT NULL,
                 resolution TEXT,
+                download_directory TEXT,
                 status TEXT NOT NULL,
                 progress_json TEXT NOT NULL,
                 result_path TEXT,
@@ -40,6 +41,9 @@ def initialize():
         columns = {row['name'] for row in connection.execute('PRAGMA table_info(jobs)')}
         if 'resolution' not in columns:
             connection.execute('ALTER TABLE jobs ADD COLUMN resolution TEXT')
+        if 'download_directory' not in columns:
+            connection.execute('ALTER TABLE jobs ADD COLUMN download_directory TEXT')
+        connection.execute('CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT NOT NULL)')
         connection.execute('CREATE INDEX IF NOT EXISTS jobs_created_at_idx ON jobs(created_at DESC)')
         connection.execute(
             "UPDATE jobs SET status = 'interrupted', error = 'Backend restarted while job was active.', updated_at = ? "
@@ -48,14 +52,30 @@ def initialize():
         )
 
 
+def get_setting(key):
+    with connect() as connection:
+        row = connection.execute('SELECT value FROM settings WHERE key = ?', (key,)).fetchone()
+    return row['value'] if row else None
+
+
+def set_setting(key, value):
+    with connect() as connection:
+        connection.execute(
+            'INSERT INTO settings (key, value) VALUES (?, ?) '
+            'ON CONFLICT(key) DO UPDATE SET value = excluded.value',
+            (key, value),
+        )
+
+
 def create_job(job):
     with connect() as connection:
         connection.execute(
             '''INSERT INTO jobs (
-                id, url, platform, format, resolution, status, progress_json, created_at, updated_at
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)''',
+                id, url, platform, format, resolution, download_directory, status, progress_json, created_at, updated_at
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)''',
             (
-                job['id'], job['url'], job['platform'], job['format'], job.get('resolution'), job['status'],
+                job['id'], job['url'], job['platform'], job['format'], job.get('resolution'),
+                job.get('download_directory'), job['status'],
                 json.dumps(job['progress']), job['created_at'], job['updated_at'],
             ),
         )

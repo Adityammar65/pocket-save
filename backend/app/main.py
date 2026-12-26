@@ -9,6 +9,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from . import database, jobs
 from .api import router
 from .logging_config import configure_logging
+from .config import DEFAULT_DOWNLOAD_DIR
 
 logger = logging.getLogger(__name__)
 
@@ -28,6 +29,14 @@ async def lifespan(app):
     except PackageNotFoundError:
         logger.exception('yt-dlp package metadata unavailable')
     database.initialize()
+    stored_download_directory = database.get_setting('download_directory')
+    if stored_download_directory:
+        try:
+            jobs.apply_download_directory(jobs.validate_download_directory(stored_download_directory))
+        except (OSError, ValueError):
+            logger.exception('Stored download directory is invalid; using configured default')
+            database.set_setting('download_directory', str(DEFAULT_DOWNLOAD_DIR))
+            jobs.apply_download_directory(DEFAULT_DOWNLOAD_DIR)
     jobs.cleanup_expired_results()
     cleanup_task = asyncio.create_task(cleanup_loop())
     try:

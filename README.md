@@ -9,6 +9,9 @@ Pocket Save is a self-hosted media downloader project for YouTube, Instagram, Fa
 - Select YouTube, Instagram, Facebook, or TikTok.
 - Select Video (MP4) or Audio (MP3).
 - Choose an MP4 maximum resolution from 144p through 2160p, or use Native for the best available quality.
+- Completed downloads are saved automatically in the configured server-side destination (defaults to the project-root `downloads/` folder).
+- Output filenames use the media title; duplicate titles receive an incrementing suffix.
+- A custom destination can be any writable path accessible to the backend. `~/Downloads` expands to the backend user's home directory. In Docker, mount the host folder into the backend container and configure its container path in Settings. The browser folder picker cannot pass a host path to the backend, so enter the server/container path manually.
 - Responsive React interface.
 - Vite development server exposed on port `14000`.
 

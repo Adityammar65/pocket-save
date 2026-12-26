@@ -5,6 +5,10 @@ from pydantic import BaseModel, Field, model_validator
 Resolution = Literal['144', '240', '360', '480', '720', '1080', '1440', '2160', 'native']
 
 
+class DownloadDirectoryRequest(BaseModel):
+    download_directory: str = Field(min_length=1, max_length=4096)
+
+
 class CreateJobRequest(BaseModel):
     url: str = Field(min_length=1, max_length=4096)
     platform: Literal['YouTube', 'Instagram', 'Facebook', 'TikTok']
@@ -29,6 +33,7 @@ class JobResponse(BaseModel):
     status: str
     progress: dict
     result_available: bool
+    filename: str | None = None
     error: str | None = None
     created_at: str
     updated_at: str

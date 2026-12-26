@@ -4,4 +4,4 @@ export {
   SiTiktok,
   SiYoutube,
 } from 'react-icons/si';
-export { FiClock, FiDownload, FiFileText, FiTrash2 } from 'react-icons/fi';
+export { FiClock, FiDownload, FiFileText, FiFolder, FiSettings, FiTrash2 } from 'react-icons/fi';
